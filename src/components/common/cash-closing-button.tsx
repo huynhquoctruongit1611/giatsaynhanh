@@ -359,6 +359,17 @@ function OwnerTake({ c }: { c: CashClosing }) {
   );
 }
 
+/** Tiền còn lại sau khi để riêng tiền thối hằng ngày (đã cộng tiền thu sau chốt) */
+function AfterFloatLine({ c }: { c: CashClosing }) {
+  const remaining = c.ownerTake ?? Number(c.countedCash) - Number(c.openingCash);
+  return (
+    <p className={cn('text-xs font-semibold', remaining >= 0 ? 'text-emerald-700' : 'text-rose-700')}>
+      {remaining >= 0 ? 'Sau trừ tiền thối' : 'Thiếu tiền thối'} {formatCurrency(Number(c.openingCash))}:{' '}
+      {formatCurrency(Math.abs(remaining))}
+    </p>
+  );
+}
+
 /** Sổ chốt két theo tháng — hiện ngay sau khi chốt. Chủ tiệm xoá được để chốt lại. */
 export function ClosingBook({ showSummary = false }: { showSummary?: boolean }) {
   const qc = useQueryClient();
@@ -434,6 +445,7 @@ export function ClosingBook({ showSummary = false }: { showSummary?: boolean }) 
                           + {formatCurrency(c.afterClose!.cash)} thu sau chốt
                         </p>
                       )}
+                      <AfterFloatLine c={c} />
                     </div>
                     <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold', t.cls)}>{t.text}</span>
                   </button>
