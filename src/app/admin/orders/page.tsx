@@ -56,19 +56,27 @@ export default function OrdersPage() {
   const productFilter = productId === ALL ? undefined : productId;
 
   // Lọc theo ngày — mặc định Hôm nay
-  const [dateMode, setDateMode] = useState<'today' | 'yesterday' | 'custom'>('today');
+  const [dateMode, setDateMode] = useState<'today' | 'yesterday' | 'thisWeek' | 'lastWeek' | 'custom'>('today');
   const [customDate, setCustomDate] = useState(''); // 'YYYY-MM-DD'
 
   const ymd = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const activeDateStr =
-    dateMode === 'today'
-      ? ymd(new Date())
-      : dateMode === 'yesterday'
-        ? ymd(new Date(Date.now() - 86400000))
-        : customDate || ymd(new Date());
-  const dateFrom = new Date(`${activeDateStr}T00:00:00`).toISOString();
-  const dateTo = new Date(`${activeDateStr}T23:59:59.999`).toISOString();
+  const now = new Date();
+  const daysAgo = (n: number) => ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n));
+  // Tuần tính từ thứ Hai → Chủ nhật.
+  const sinceMonday = (now.getDay() + 6) % 7;
+  const [rangeFrom, rangeTo] =
+    dateMode === 'yesterday'
+      ? [daysAgo(1), daysAgo(1)]
+      : dateMode === 'thisWeek'
+        ? [daysAgo(sinceMonday), daysAgo(sinceMonday - 6)]
+        : dateMode === 'lastWeek'
+          ? [daysAgo(sinceMonday + 7), daysAgo(sinceMonday + 1)]
+          : dateMode === 'custom' && customDate
+            ? [customDate, customDate]
+            : [ymd(now), ymd(now)];
+  const dateFrom = new Date(`${rangeFrom}T00:00:00`).toISOString();
+  const dateTo = new Date(`${rangeTo}T23:59:59.999`).toISOString();
 
   const countsQuery = useQuery({
     queryKey: ['orders', 'status-counts', { dateFrom, dateTo, productFilter }],
@@ -133,6 +141,8 @@ export default function OrdersPage() {
           {([
             { v: 'today', label: 'Hôm nay' },
             { v: 'yesterday', label: 'Hôm qua' },
+            { v: 'thisWeek', label: 'Tuần này' },
+            { v: 'lastWeek', label: 'Tuần trước' },
           ] as const).map((d) => (
             <button
               key={d.v}
