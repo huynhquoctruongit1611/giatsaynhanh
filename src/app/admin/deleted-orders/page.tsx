@@ -82,7 +82,7 @@ export default function DeletedOrdersPage() {
     <div className="space-y-6">
       <PageHeader
         title="Đơn đã xoá"
-        description="Nhật ký các đơn bị xoá: ai xoá, lúc nào, đơn gồm những gì"
+        description="Nhật ký các đơn bị xoá hoặc huỷ: ai làm, lúc nào, bằng thiết bị nào"
       />
 
       <div className="grid grid-cols-2 gap-3 md:gap-4">
@@ -169,6 +169,7 @@ export default function DeletedOrdersPage() {
               <TableRow>
                 <TableHead>Xoá lúc</TableHead>
                 <TableHead>Người xoá</TableHead>
+                <TableHead>Thiết bị</TableHead>
                 <TableHead>Đơn</TableHead>
                 <TableHead>Khách</TableHead>
                 <TableHead>Dịch vụ</TableHead>
@@ -178,8 +179,22 @@ export default function DeletedOrdersPage() {
             <TableBody>
               {data.items.map((o) => (
                 <TableRow key={o.id}>
-                  <TableCell className="whitespace-nowrap text-sm">{formatTime(o.deletedAt)}</TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">
+                    <p>{formatTime(o.deletedAt)}</p>
+                    <p
+                      className={cn(
+                        'text-xs font-medium',
+                        o.kind === 'CANCEL' ? 'text-amber-600' : 'text-rose-600',
+                      )}
+                    >
+                      {o.kind === 'CANCEL' ? 'Huỷ đơn' : 'Xoá hẳn'}
+                    </p>
+                  </TableCell>
                   <TableCell className="text-sm font-medium">{o.deletedByName || '-'}</TableCell>
+                  <TableCell className="text-sm">
+                    <p>{o.deviceName || 'Chưa ghi nhận'}</p>
+                    {o.deviceIp && <p className="text-xs text-muted-foreground">IP {o.deviceIp}</p>}
+                  </TableCell>
                   <TableCell>
                     <p className="font-mono text-xs font-semibold">{o.code}</p>
                     <p className="text-xs text-muted-foreground">Tạo {formatTime(o.orderCreatedAt)}</p>

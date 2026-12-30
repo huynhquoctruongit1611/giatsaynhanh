@@ -1,6 +1,7 @@
 export const STORAGE_KEYS = {
   token: 'laundry.token',
   user: 'laundry.user',
+  deviceId: 'laundry.deviceId',
   subscriptionBannerDismissedAt: 'laundry.subscriptionBannerDismissedAt',
 } as const;
 

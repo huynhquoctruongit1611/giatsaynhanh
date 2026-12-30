@@ -47,6 +47,10 @@ export interface DeletedOrderItem {
   orderCreatedAt: string;
   deletedAt: string;
   deletedByName: string | null;
+  /** HARD = xoá hẳn, CANCEL = huỷ đơn */
+  kind?: 'HARD' | 'CANCEL';
+  deviceName?: string | null;
+  deviceIp?: string | null;
   items: { name: string; quantity: number }[];
 }
 

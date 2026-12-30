@@ -69,7 +69,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.location.href = '/admin/dashboard';
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    if (window.localStorage.getItem(STORAGE_KEYS.token)) {
+      await authApi.logout().catch(() => {});
+    }
     window.localStorage.removeItem(STORAGE_KEYS.token);
     window.localStorage.removeItem(STORAGE_KEYS.user);
     clearTokenCookie();

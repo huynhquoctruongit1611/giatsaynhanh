@@ -9,8 +9,19 @@ export const apiClient: AxiosInstance = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+/** Mã cố định của trình duyệt này để đăng nhập lại không bị tính là máy mới. */
+function getDeviceId(): string {
+  let id = window.localStorage.getItem(STORAGE_KEYS.deviceId);
+  if (!id) {
+    id = `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    window.localStorage.setItem(STORAGE_KEYS.deviceId, id);
+  }
+  return id;
+}
+
 apiClient.interceptors.request.use((config) => {
   if (typeof window === 'undefined') return config;
+  config.headers.set('X-Device-Id', getDeviceId());
   const token = window.localStorage.getItem(STORAGE_KEYS.token);
   if (token) {
     config.headers.set('Authorization', `Bearer ${token}`);
